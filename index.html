@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Магазин обуви</title>
+    <style>
+        body { font-family: Arial; background: #f4f4f4; padding: 20px; }
+        .catalog { display: flex; flex-wrap: wrap; gap: 20px; }
+        .card { background: white; padding: 15px; border-radius: 8px; width: 250px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .card img { width: 100%; height: 150px; object-fit: contain; }
+        .price { color: #e74c3c; font-weight: bold; font-size: 18px; }
+        button { background: #3498db; color: white; border: none; padding: 10px; width: 100%; cursor: pointer; border-radius: 5px; }
+        button:hover { background: #2980b9; }
+    </style>
+</head>
+<body>
+    <h1>Каталог обуви</h1>
+    <div class="catalog" id="catalog">Загрузка...</div>
+
+    <script>
+        // Запрашиваем данные у нашего Python-сервера
+        fetch('/api/products')
+            .then(response => response.json())
+            .then(data => {
+                const catalog = document.getElementById('catalog');
+                catalog.innerHTML = ''; // Очищаем "Загрузка..."
+                
+                // Берем первые 10 товаров для примера, чтобы не грузить страницу долго
+                data.slice(0, 10).forEach(product => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    
+                    // Если картинки нет, ставим заглушку
+                    const imgSrc = product.image ? `static/uploads/${product.image}` : 'static/uploads/picture.png';
+                    
+                    card.innerHTML = `
+                        <img src="${imgSrc}" alt="${product.name}">
+                        <h3>${product.name}</h3>
+                        <p class="price">${product.price} руб.</p>
+                        <button onclick="alert('Товар добавлен в корзину (для примера)')">В корзину</button>
+                    `;
+                    catalog.appendChild(card);
+                });
+            })
+            .catch(error => {
+                document.getElementById('catalog').innerHTML = 'Ошибка загрузки данных. Убедитесь, что сервер запущен.';
+            });
+    </script>
+</body>
+</html>
